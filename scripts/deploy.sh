@@ -169,6 +169,10 @@ done
 # And the import tool's, which isn't a service: scripts/deploy-import.sh runs it on demand.
 build_image import-cli "$repo/src/Tools/Catalog.ImportCli/Catalog.ImportCli.csproj" "$(current IMPORT_CLI_IMAGE)"
 
+# The release running now, kept below for going back to when no earlier deploy has recorded one.
+running=$(docker ps --filter label=com.docker.compose.project=tvtracker --format '{{.Image}}' \
+  | sed -n 's#^tvtracker/webapp:##p' | head -1 || true)
+
 echo "Starting..."
 docker compose --project-name tvtracker --project-directory "$home" up -d --remove-orphans
 # A Caddy that was already running keeps the routes it started with until told otherwise.
@@ -201,6 +205,7 @@ fi
 # running finds it long done; its log's line saying so may be gone by then, so one up for ten minutes isn't waited on.
 identity=$(docker compose --project-name tvtracker --project-directory "$home" ps -q identity-api 2> /dev/null | head -1 || true)
 started=$(docker inspect -f '{{.State.StartedAt}}' "$identity" 2> /dev/null || true)
+works=$started
 if [[ -n $started ]] && (( $(date +%s) - $(date -d "$started" +%s) < 600 )); then
   echo "Waiting for sign-in to be ready..."
   ready=
@@ -214,7 +219,36 @@ if [[ -n $started ]] && (( $(date +%s) - $(date -d "$started" +%s) < 600 )); the
     fi
     sleep 5
   done
+  works=$ready
   [[ -n $ready ]] || echo "Sign-in isn't ready after five minutes: docker compose -p tvtracker logs identity-api keycloak" >&2
+fi
+
+# Every deploy of a new tag adds an image per service, and the SDK keeps a copy of every layer it builds: together they
+# fill the disk. Once this release works, what's kept is its images and those of the one before, to go back to.
+# $home/releases has the tags of the last two that worked, newest first: a deploy that failed part-way has images too,
+# newer than the last good release's, so the images' dates can't say which to keep. Nothing here fails the deploy.
+clean_up() {
+  local releases=$home/releases earlier kept in_use image
+  [[ -s $releases ]] || echo "$running" > "$releases" || return
+  earlier=$(cat "$releases") || return
+  kept=$(printf '%s\n' "$tag" "$earlier" | awk 'NF && !seen[$0]++' | head -2) || return
+  echo "$kept" > "$releases" || return
+  in_use=$(docker ps -a --format '{{.Image}}') || return
+  docker image ls --filter 'reference=tvtracker/*' --format '{{.Repository}}:{{.Tag}}' | while read -r image; do
+    grep -qxF -- "${image##*:}" <<< "$kept" && continue
+    grep -qxF -- "$image" <<< "$in_use" && continue
+    # Without -f, so Docker still refuses one a container needs.
+    docker image rm "$image" > /dev/null || true
+  done
+  # The SDK's copies of layers; the next build downloads the base images' again.
+  local layers=$HOME/.cache/dotnet/Containers/Content
+  [[ ! -d $layers ]] || find "$layers" -maxdepth 1 -type f -name '*.tar.gz' -delete
+}
+if [[ -n $works ]]; then
+  echo "Removing old images..."
+  clean_up || echo "Couldn't remove all the old images; the deploy itself is fine." >&2
+else
+  echo "Old images are kept, as this release isn't known to work." >&2
 fi
 
 echo

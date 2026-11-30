@@ -2267,6 +2267,10 @@ scripts/deploy.sh            # deploys into ~/tvtracker; pass another directory 
 git pull && scripts/deploy.sh
 ```
 
+Once the new release works, the script removes the `tvtracker/*` images of all but it and the release before (their
+tags are in `~/tvtracker/releases`), and the .NET SDK's copies of image layers in `~/.cache/dotnet`. If sign-in doesn't
+become ready, nothing is removed. Database volumes and backups are never touched.
+
 **What the machine needs:** Docker with the compose plugin, the .NET SDK (`global.json`), the Aspire CLI
 (`dotnet tool install -g Aspire.Cli`), `jq` and `openssl`; ports 80 and 443 open; and both host names pointing at it
 in DNS before the first run, since the certificates are issued when it starts. About 8 GB of memory and 20 GB of disk
