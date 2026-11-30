@@ -9,7 +9,6 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TvTracker;
 using TvTracker.IntegrationEvents;
-using TvTracker.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 

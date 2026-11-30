@@ -3,9 +3,9 @@ using Social.API.IntegrationEvents;
 using Social.API.Services;
 using Social.Data;
 using TvTracker;
-using TvTracker.UserPlans;
 using TvTracker.IntegrationEvents;
 using TvTracker.Persistence;
+using TvTracker.UserPlans;
 
 var builder = WebApplication.CreateBuilder(args);
 

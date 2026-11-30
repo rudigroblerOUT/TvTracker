@@ -1,7 +1,6 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Ratings.Data;
-using TvTracker;
 
 namespace Ratings.API.Apis;
 

@@ -1,9 +1,9 @@
-using TvTracker.UserPlans;
-using Analytics.API.Apis;
+﻿using Analytics.API.Apis;
 using Analytics.API.Services;
 using Analytics.Data;
 using TvTracker;
 using TvTracker.Persistence;
+using TvTracker.UserPlans;
 
 var builder = WebApplication.CreateBuilder(args);
 

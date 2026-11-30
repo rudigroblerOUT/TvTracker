@@ -1,6 +1,4 @@
-using System.Text.Json;
-
-namespace Catalog.ImportCli;
+﻿namespace Catalog.ImportCli;
 
 /// <summary>
 /// One search to check: a description, and the show it should find; or, with no <paramref name="Expect"/>, a search

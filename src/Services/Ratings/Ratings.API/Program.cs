@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Ratings.API.Apis;
+﻿using Ratings.API.Apis;
 using Ratings.API.IntegrationEvents;
 using Ratings.API.Services;
 using Ratings.Data;

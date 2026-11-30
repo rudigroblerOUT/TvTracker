@@ -22,7 +22,8 @@ public sealed class LegacyImportTests(PostgresServer server)
     /// </summary>
     private static IConfiguration Old(string identity, string catalog) => new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
     {
-        ["ConnectionStrings:identitydb"] = identity, ["ConnectionStrings:catalogdb"] = catalog
+        ["ConnectionStrings:identitydb"] = identity,
+        ["ConnectionStrings:catalogdb"] = catalog
     }).Build();
 
     /// <summary>

@@ -1,8 +1,8 @@
 ﻿using Financials.API.Apis;
 using Financials.API.Services;
 using Financials.Data;
-using TvTracker.IntegrationEvents;
 using Microsoft.Extensions.Configuration;
+using TvTracker.IntegrationEvents;
 
 namespace Financials.UnitTests;
 

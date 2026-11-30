@@ -1,5 +1,4 @@
-using Analytics.Data;
-using Analytics.Worker.IntegrationEvents;
+﻿using Analytics.Worker.IntegrationEvents;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;

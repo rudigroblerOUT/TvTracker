@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -74,14 +74,26 @@ public sealed class ErasureTests(PostgresServer server)
             await db.Database.MigrateAsync(Ct);
             db.Corrections.Add(new Ratings.Data.Correction
             {
-                Id = correction, ShowId = Guid.NewGuid(), Field = "title", SuggestedValue = "Severance", UserId = member,
-                DisplayName = MemberData.NameOf(member), Status = "accepted", ReviewedBy = MemberData.NameOf(moderator),
-                ReviewedAtUtc = DateTime.UtcNow, CreatedAtUtc = DateTime.UtcNow
+                Id = correction,
+                ShowId = Guid.NewGuid(),
+                Field = "title",
+                SuggestedValue = "Severance",
+                UserId = member,
+                DisplayName = MemberData.NameOf(member),
+                Status = "accepted",
+                ReviewedBy = MemberData.NameOf(moderator),
+                ReviewedAtUtc = DateTime.UtcNow,
+                CreatedAtUtc = DateTime.UtcNow
             });
             db.ModerationActions.Add(new Ratings.Data.ModerationAction
             {
-                Id = Guid.NewGuid(), ModeratorId = moderator, ModeratorName = MemberData.NameOf(moderator), Action = "accept",
-                TargetKind = "correction", TargetId = correction, AtUtc = DateTime.UtcNow
+                Id = Guid.NewGuid(),
+                ModeratorId = moderator,
+                ModeratorName = MemberData.NameOf(moderator),
+                Action = "accept",
+                TargetKind = "correction",
+                TargetId = correction,
+                AtUtc = DateTime.UtcNow
             });
             await db.SaveChangesAsync(Ct);
         }

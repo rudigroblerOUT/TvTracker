@@ -1,4 +1,4 @@
-using Catalog.API.Services;
+﻿using Catalog.API.Services;
 using Catalog.Data;
 using TvTracker.EventBus;
 using TvTracker.IntegrationEvents;
@@ -21,7 +21,9 @@ public sealed class AffiliateProgramsChangedHandler(CatalogContext db) : IIntegr
             {
                 db.AffiliatePrograms.Add(new AffiliateProgramsCopy
                 {
-                    Id = AffiliateProgramsCopy.OnlyId, Programs = CopiedAffiliatePrograms.Write(e.Programs), AsOfUtc = e.AsOfUtc
+                    Id = AffiliateProgramsCopy.OnlyId,
+                    Programs = CopiedAffiliatePrograms.Write(e.Programs),
+                    AsOfUtc = e.AsOfUtc
                 });
             }
             else if (e.AsOfUtc >= copy.AsOfUtc)

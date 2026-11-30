@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Financials.API.Apis;
 using Financials.API.IntegrationEvents;
 using Financials.API.Payments;
@@ -198,23 +198,48 @@ public sealed class PaymentPathsTests(FinancialsDatabase database) : IClassFixtu
         var now = time.GetUtcNow().UtcDateTime;
         var subscription = new Subscription
         {
-            Id = Guid.NewGuid(), UserId = user, Provider = RecordingProvider.ProviderName, ProviderSubscriptionId = $"sub-{Guid.NewGuid():N}",
-            Plan = Plans.Plus, Interval = PlanPrices.Month, Amount = 4.99m, Currency = "EUR", Status = status,
-            CurrentPeriodEndUtc = now.AddDays(20), CreatedAtUtc = now, UpdatedAtUtc = now, EndedAtUtc = status == SubscriptionStatus.Ended ? now : null
+            Id = Guid.NewGuid(),
+            UserId = user,
+            Provider = RecordingProvider.ProviderName,
+            ProviderSubscriptionId = $"sub-{Guid.NewGuid():N}",
+            Plan = Plans.Plus,
+            Interval = PlanPrices.Month,
+            Amount = 4.99m,
+            Currency = "EUR",
+            Status = status,
+            CurrentPeriodEndUtc = now.AddDays(20),
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now,
+            EndedAtUtc = status == SubscriptionStatus.Ended ? now : null
         };
         db.Subscriptions.Add(subscription);
         db.CheckoutSessions.Add(new CheckoutSession
         {
-            Id = Guid.NewGuid(), UserId = user, Provider = RecordingProvider.ProviderName, Plan = Plans.Plus, Interval = PlanPrices.Month,
-            Amount = 4.99m, Currency = "EUR", CreatedAtUtc = now, CompletedAtUtc = now
+            Id = Guid.NewGuid(),
+            UserId = user,
+            Provider = RecordingProvider.ProviderName,
+            Plan = Plans.Plus,
+            Interval = PlanPrices.Month,
+            Amount = 4.99m,
+            Currency = "EUR",
+            CreatedAtUtc = now,
+            CompletedAtUtc = now
         });
         for (var i = 0; i < receipts; i++)
         {
             db.Receipts.Add(new PaymentReceipt
             {
-                Id = Guid.NewGuid(), UserId = user, SubscriptionId = subscription.Id, Provider = RecordingProvider.ProviderName,
-                ProviderPaymentId = $"pay-{Guid.NewGuid():N}", Plan = Plans.Plus, Interval = PlanPrices.Month, Amount = 4.99m, Currency = "EUR",
-                PaidAtUtc = now.AddDays(-30 * i), PeriodEndUtc = now.AddDays(20 - 30 * i)
+                Id = Guid.NewGuid(),
+                UserId = user,
+                SubscriptionId = subscription.Id,
+                Provider = RecordingProvider.ProviderName,
+                ProviderPaymentId = $"pay-{Guid.NewGuid():N}",
+                Plan = Plans.Plus,
+                Interval = PlanPrices.Month,
+                Amount = 4.99m,
+                Currency = "EUR",
+                PaidAtUtc = now.AddDays(-30 * i),
+                PeriodEndUtc = now.AddDays(20 - 30 * i)
             });
         }
         await db.SaveChangesAsync(Ct);

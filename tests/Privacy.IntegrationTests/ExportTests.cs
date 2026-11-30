@@ -1,7 +1,6 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using TvTracker.Tests;
@@ -84,9 +83,9 @@ public sealed class ExportTests(PostgresServer server)
     public Task Financials_exports_what_it_holds() => ExportedAsync<Financials.Data.FinancialsContext>(
         async (user, db) => await Financials.API.Apis.PaymentsApi.ExportAsync(user, db,
             new Financials.API.Payments.PaymentProviders([], Options.Create(new Financials.API.Payments.PaymentOptions())), Ct), new()
-        {
-            ["payment_settings"] = "The deployment's payment settings, with which admin saved them last: the business's record, not the member's."
-        });
+            {
+                ["payment_settings"] = "The deployment's payment settings, with which admin saved them last: the business's record, not the member's."
+            });
 
     /// <param name="leftOut">Tables that name a member and aren't in the export, each with why.</param>
     private async Task ExportedAsync<TContext>(Func<ClaimsPrincipal, TContext, Task<IResult>> export, Dictionary<string, string> leftOut)

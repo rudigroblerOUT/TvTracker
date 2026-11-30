@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Tracking.Data;
 using TvTracker;
-using TvTracker.UserPlans;
 using TvTracker.IntegrationEvents;
 using TvTracker.Persistence;
+using TvTracker.UserPlans;
 
 namespace Tracking.API.Apis;
 

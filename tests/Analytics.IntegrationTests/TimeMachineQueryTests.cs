@@ -1,5 +1,4 @@
 ﻿using Analytics.API.Apis;
-using Analytics.Data;
 using TvTracker.IntegrationEvents;
 
 namespace Analytics.IntegrationTests;

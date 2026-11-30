@@ -3,9 +3,9 @@ using Analytics.Worker;
 using Analytics.Worker.Insights;
 using Analytics.Worker.IntegrationEvents;
 using TvTracker;
-using TvTracker.UserPlans;
 using TvTracker.IntegrationEvents;
 using TvTracker.Persistence;
+using TvTracker.UserPlans;
 
 var builder = WebApplication.CreateBuilder(args);
 

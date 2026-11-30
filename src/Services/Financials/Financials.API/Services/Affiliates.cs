@@ -1,11 +1,11 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 using Financials.Data;
-using TvTracker.IntegrationEvents;
-using TvTracker.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
+using TvTracker.IntegrationEvents;
+using TvTracker.Persistence;
 
 namespace Financials.API.Services;
 

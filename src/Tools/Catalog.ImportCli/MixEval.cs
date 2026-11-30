@@ -1,7 +1,4 @@
-using System.Net.Http.Json;
-using System.Text.Json;
-
-namespace Catalog.ImportCli;
+﻿namespace Catalog.ImportCli;
 
 /// <summary>
 /// One mix to check: two shows are a blend, three to five a mixtape.

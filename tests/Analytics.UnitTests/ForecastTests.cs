@@ -1,6 +1,4 @@
-using Analytics.Worker.Insights;
-
-namespace Analytics.UnitTests;
+﻿namespace Analytics.UnitTests;
 
 /// <summary>
 /// Next season's rating and premiere.

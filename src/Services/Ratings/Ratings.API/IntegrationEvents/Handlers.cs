@@ -62,7 +62,10 @@ public sealed class TrackingSnapshotHandler(RatingsContext db) : IIntegrationEve
             db.WatchedEpisodes.RemoveRange(watches.Gone);
             db.WatchedEpisodes.AddRange(watches.Missing.Select(w => new WatchedEpisodeCopy
             {
-                UserId = e.UserId, EpisodeId = w.EpisodeId, ShowId = w.ShowId, RecordedAtUtc = e.TakenAtUtc.UtcDateTime
+                UserId = e.UserId,
+                EpisodeId = w.EpisodeId,
+                ShowId = w.ShowId,
+                RecordedAtUtc = e.TakenAtUtc.UtcDateTime
             }));
         }, ct);
     }

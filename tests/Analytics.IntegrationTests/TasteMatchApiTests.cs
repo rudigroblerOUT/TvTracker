@@ -1,3 +1,4 @@
+﻿using System.Diagnostics.Metrics;
 using System.Net;
 using System.Security.Claims;
 using System.Text.Json;
@@ -10,7 +11,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
-using System.Diagnostics.Metrics;
 using TvTracker.IntegrationEvents;
 
 namespace Analytics.IntegrationTests;

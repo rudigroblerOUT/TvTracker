@@ -203,7 +203,12 @@ public sealed class SubscriptionPlanHandlersTests(IdentityDatabase database) : I
         await using var db = database.Context();
         db.Profiles.Add(new UserProfile
         {
-            UserId = userId, DisplayName = "Tess", Plan = plan, EffectivePlan = plan, CreatedAtUtc = At.UtcDateTime, UpdatedAtUtc = At.UtcDateTime
+            UserId = userId,
+            DisplayName = "Tess",
+            Plan = plan,
+            EffectivePlan = plan,
+            CreatedAtUtc = At.UtcDateTime,
+            UpdatedAtUtc = At.UtcDateTime
         });
         await db.SaveChangesAsync(Ct);
     }

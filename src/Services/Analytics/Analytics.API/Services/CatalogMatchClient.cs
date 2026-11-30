@@ -1,6 +1,4 @@
-using System.Net.Http.Json;
-
-namespace Analytics.API.Services;
+﻿namespace Analytics.API.Services;
 
 /// <param name="Alike">How close the two sides are in meaning, 0-1; null when a side has too few shows the catalog can compare.</param>
 /// <param name="SeedsFirst">The first side's shows the suggestions were seeded with.</param>

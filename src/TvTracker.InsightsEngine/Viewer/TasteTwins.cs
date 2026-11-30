@@ -1,4 +1,4 @@
-namespace TvTracker.InsightsEngine;
+﻿namespace TvTracker.InsightsEngine;
 
 /// <param name="RatedShows">How many shows the caller has rated.</param>
 /// <param name="Twins">How many people's ratings track theirs; 0 under <see cref="InsightRules.MinUsersToShow"/>, so a

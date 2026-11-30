@@ -1,9 +1,8 @@
-using Catalog.Data;
+﻿using Catalog.Data;
 using Catalog.Embeddings;
 using Catalog.Mixes;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Caching.Hybrid;
-using Microsoft.Extensions.Hosting;
 
 namespace Catalog.API.Apis;
 

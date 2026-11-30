@@ -1,6 +1,4 @@
-using Analytics.Data;
-
-namespace Analytics.UnitTests;
+﻿namespace Analytics.UnitTests;
 
 /// <summary>
 /// Show value, shared by the backlog and time off.

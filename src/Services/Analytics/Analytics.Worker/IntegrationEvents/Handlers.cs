@@ -1,8 +1,8 @@
 ﻿using Analytics.Data;
 using Microsoft.EntityFrameworkCore;
 using TvTracker.EventBus;
-using TvTracker.Persistence;
 using TvTracker.IntegrationEvents;
+using TvTracker.Persistence;
 
 namespace Analytics.Worker.IntegrationEvents;
 

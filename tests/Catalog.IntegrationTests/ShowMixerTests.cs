@@ -1,6 +1,6 @@
-using Catalog.Mixes;
-using Catalog.Data;
+﻿using Catalog.Data;
 using Catalog.Embeddings;
+using Catalog.Mixes;
 using Pgvector;
 
 namespace Catalog.IntegrationTests;

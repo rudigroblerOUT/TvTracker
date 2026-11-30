@@ -1,6 +1,4 @@
-using System.Net.Http.Json;
-
-namespace Analytics.API.Services;
+﻿namespace Analytics.API.Services;
 
 /// <summary>
 /// Asks Social.API, which keeps blocks, whether either of two members has blocked the other.
