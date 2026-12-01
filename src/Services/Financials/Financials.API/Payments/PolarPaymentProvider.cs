@@ -90,7 +90,20 @@ public sealed class PolarPaymentProvider(HttpClient http, IOptions<PaymentOption
     {
         if (now)
         {
-            using var _ = await SendAsync(HttpMethod.Delete, Path(subscription), null, ct);
+            try
+            {
+                using var _ = await SendAsync(HttpMethod.Delete, Path(subscription), null, ct);
+            }
+            catch (HttpRequestException ex) when (AlreadyRevoked(ex))
+            {
+                // Ended at Polar already (from its dashboard, or by an earlier try whose answer was lost): done.
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode is System.Net.HttpStatusCode.Conflict)
+            {
+                // "Subscription is pending an update": it passes, so the caller is to try again. Without the status,
+                // which callers read as a refusal that asking again won't change.
+                throw new HttpRequestException(ex.Message, ex);
+            }
         }
         else
         {
@@ -104,6 +117,14 @@ public sealed class PolarPaymentProvider(HttpClient http, IOptions<PaymentOption
     {
         using var _ = await SendAsync(HttpMethod.Patch, Path(subscription), new Dictionary<string, object> { ["cancel_at_period_end"] = cancel }, ct);
     }
+
+    /// <summary>
+    /// Polar's answer to revoking a subscription it has already revoked: 403 with the error
+    /// <c>AlreadyCanceledSubscription</c> (its published API, 2026-12). A 403 for anything else (a token without the
+    /// scope) is not this.
+    /// </summary>
+    internal static bool AlreadyRevoked(HttpRequestException ex) =>
+        ex.StatusCode is System.Net.HttpStatusCode.Forbidden && ex.Message.Contains("AlreadyCanceledSubscription", StringComparison.Ordinal);
 
     private static string Path(Subscription subscription) => $"v1/subscriptions/{Uri.EscapeDataString(subscription.ProviderSubscriptionId)}";
 

@@ -174,13 +174,15 @@ public sealed class UserEventHandlers(NotificationsContext db, NotificationHubPu
             }
         }, ct);
 
-    // Not a follow made after the unfollow was sent (followed again). The same done twice, so it needs no inbox entry.
-    // The unfollow is remembered, so a snapshot taken before it doesn't bring the follower back.
-    public async Task HandleAsync(ShowUnfollowedIntegrationEvent e, CancellationToken ct)
-    {
-        await db.MarkRemovedAsync(Removals.Follow, e.UserId, e.ShowId, e.CreatedAt, ct);
-        await db.Followers.Where(f => f.ShowId == e.ShowId && f.UserId == e.UserId && f.FollowedAtUtc <= e.CreatedAt.UtcDateTime).ExecuteDeleteAsync(ct);
-    }
+    // Not a follow made after the unfollow was sent (followed again). The unfollow is remembered, so a snapshot taken
+    // before it doesn't bring the follower back; that record and the delete are one change, and neither is made for a
+    // member already deleted.
+    public Task HandleAsync(ShowUnfollowedIntegrationEvent e, CancellationToken ct) =>
+        db.HandleOnceAsync(e, InboxExtensions.HandlerName<UserEventHandlers>(e), async () =>
+        {
+            await db.MarkRemovedAsync(Removals.Follow, e.UserId, e.ShowId, e.CreatedAt, ct);
+            await db.Followers.Where(f => f.ShowId == e.ShowId && f.UserId == e.UserId && f.FollowedAtUtc <= e.CreatedAt.UtcDateTime).ExecuteDeleteAsync(ct);
+        }, ct);
 
     /// <summary>
     /// Repairs who follows what from Tracking's daily snapshot, as the other copies are (<see cref="SnapshotRepair"/>):

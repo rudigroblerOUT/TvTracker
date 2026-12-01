@@ -119,8 +119,10 @@ cat "$apphost/Deploy/Caddyfile" > "$home/Caddyfile"
 if [[ -n $proxy_port ]]; then
   # Behind a reverse proxy of your own: it has ports 80 and 443 and the certificate, so this Caddy asks for none
   # (an http:// address), believes the proxy about who the visitor is, and is reachable from this machine only.
+  # Strictly: the last address in X-Forwarded-For that isn't a proxy's, not the first, which a proxy that adds to the
+  # header (nginx's $proxy_add_x_forwarded_for) passes on as the visitor sent it.
   routes=$(sed -E 's#^\{\$(PUBLIC_HOST|API_HOST)\} \{#http://{$\1} {#' "$home/Caddyfile")
-  printf '{\n\tservers {\n\t\ttrusted_proxies static private_ranges\n\t}\n}\n\n%s\n' "$routes" > "$home/Caddyfile"
+  printf '{\n\tservers {\n\t\ttrusted_proxies static private_ranges\n\t\ttrusted_proxies_strict\n\t}\n}\n\n%s\n' "$routes" > "$home/Caddyfile"
   printf 'services:\n  caddy:\n    ports: !override\n      - "127.0.0.1:%s:80"\n' "$proxy_port" > "$home/docker-compose.override.yaml"
 else
   rm -f "$home/docker-compose.override.yaml"

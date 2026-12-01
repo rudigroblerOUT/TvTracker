@@ -107,15 +107,17 @@ public static class InboxExtensions
     private const string LegacyErasedMember = "erased-member";
 
     /// <summary>
-    /// Takes the member's lock for the rest of the transaction and returns their key. Shared: events about one member
-    /// don't wait for each other, only for a deletion being recorded (which takes it alone), and it for them.
+    /// Takes the member's lock for the rest of the transaction and returns their key. Alone, not shared: with more
+    /// than one copy of a service two events about one member would otherwise be applied at once, and a handler that
+    /// reads a row and writes it back (a count, an as-of time) would lose one of the two changes. They wait for each
+    /// other, and for a deletion being recorded, which takes the same lock.
     /// </summary>
     private static async Task<Guid> LockMemberAsync<TContext>(this TContext db, string userId, CancellationToken ct) where TContext : DbContext
     {
         var key = HashKey(userId);
         // Its own statement, before any look-up: a statement sees the database as it was when it started, so one that
         // waited for the lock and looked in the same breath would miss the record it waited for.
-        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock_shared({LockOf(key)})", ct);
+        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({LockOf(key)})", ct);
         return key;
     }
 
