@@ -5,17 +5,26 @@
 
 <AuthorizeView>
     <Authorized>
-        <a href="stats" class="account-link">Stats</a>
         @{ var name = Session.Profile?.DisplayName ?? context.User.FindFirst("name")?.Value ?? context.User.Identity?.Name ?? "Account"; }
-        <a href="settings" class="account-link account-me">
-            @* Only a picture: an initial beside the name would say nothing the name doesn't. *@
-            @if (Session.Profile?.Avatar is not null)
-            {
-                <Avatar Name="@name" Src="@Session.Profile.Avatar" />
-            }
-            <span>@name</span>
+        @* The picture (or the initial) opens a menu with what used to sit in the header: on a phone only the picture
+           shows, so the header keeps one row. A popover: the browser closes it on a tap outside or Escape; a link
+           closes it itself, since the layout stays as the page changes.
+           Where the browser has no popovers (the app's web view before iOS 17) the stylesheet shows the link in the
+           button's place: it goes to Settings, which has Sign out. *@
+        <button type="button" class="account-me" popovertarget="account-menu" aria-label="Account: @name">
+            <Avatar Name="@name" Src="@Session.Profile?.Avatar" />
+            <span class="account-name">@name</span>
+        </button>
+        <a href="settings" class="account-me account-me-plain" aria-label="Account: @name">
+            <Avatar Name="@name" Src="@Session.Profile?.Avatar" />
+            <span class="account-name">@name</span>
         </a>
-        <button class="btn btn-quiet header-sign-out" @onclick="Auth.SignOutAsync">Sign out</button>
+        <div id="account-menu" class="account-menu" popover>
+            <div class="account-menu-name">@name</div>
+            <a href="settings" onclick="this.closest('[popover]').hidePopover()">Settings</a>
+            <a href="stats" onclick="this.closest('[popover]').hidePopover()">Stats</a>
+            <button type="button" popovertarget="account-menu" popovertargetaction="hide" @onclick="Auth.SignOutAsync">Sign out</button>
+        </div>
     </Authorized>
     <NotAuthorized>
         <button class="btn" @onclick="SignIn">Sign in</button>
