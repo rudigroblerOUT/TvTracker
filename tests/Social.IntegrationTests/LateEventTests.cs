@@ -37,7 +37,9 @@ public sealed class LateEventTests(SocialDatabase database) : IClassFixture<Soci
                 case ShowRatingRemovedIntegrationEvent x: await state.HandleAsync(x, Ct); await activity.HandleAsync(x, Ct); break;
                 case EpisodeWatchedIntegrationEvent x: await state.HandleAsync(x, Ct); break;
                 case EpisodeUnwatchedIntegrationEvent x: await state.HandleAsync(x, Ct); break;
-                case TrackingSnapshotIntegrationEvent x: await state.HandleAsync(x, Ct); break;
+                case TrackingSnapshotIntegrationEvent x: await state.HandleAsync(x, Ct); await new SharedListHandlers(db).HandleAsync(x, Ct); break;
+                case ListSharedIntegrationEvent x: await new SharedListHandlers(db).HandleAsync(x, Ct); break;
+                case ListUnsharedIntegrationEvent x: await new SharedListHandlers(db).HandleAsync(x, Ct); break;
                 case RatingsSnapshotIntegrationEvent x: await state.HandleAsync(x, Ct); break;
                 case UserProfileUpdatedIntegrationEvent x: await profiles.HandleAsync(x, Ct); break;
                 default: throw new NotSupportedException(e.GetType().Name);
@@ -118,6 +120,28 @@ public sealed class LateEventTests(SocialDatabase database) : IClassFixture<Soci
         await ApplyAsync(new TrackingSnapshotIntegrationEvent(user, Start.AddMinutes(5), [], [new SnapshotWatch(show, episode, Start.AddMinutes(4))]));
         await using var after = database.Context();
         Assert.True(await after.Watches.AnyAsync(w => w.UserId == user && w.EpisodeId == episode, Ct));
+    }
+
+    [Fact]
+    public async Task A_list_unshared_is_not_shared_again_by_an_older_update_or_snapshot()
+    {
+        var list = Guid.NewGuid();
+        async Task<bool> SharedAsync()
+        {
+            await using var db = database.Context();
+            return await db.SharedLists.AnyAsync(l => l.ListId == list, Ct);
+        }
+
+        await ApplyAsync(new ListSharedIntegrationEvent(list, user, "Mine", null, [show], Start.AddMinutes(1)),
+            new ListUnsharedIntegrationEvent(list, user, Start.AddMinutes(3)),
+            // Sent, and taken, at minute 2, when it was still shared.
+            new ListSharedIntegrationEvent(list, user, "Mine, renamed", null, [show], Start.AddMinutes(2)),
+            new TrackingSnapshotIntegrationEvent(user, Start.AddMinutes(2), [], [], [new SharedListSnapshot(list, "Mine", null, [show], Start.AddMinutes(1))]));
+        Assert.False(await SharedAsync());
+
+        // Shared again afterwards: that one counts.
+        await ApplyAsync(new ListSharedIntegrationEvent(list, user, "Mine", null, [show], Start.AddMinutes(4)));
+        Assert.True(await SharedAsync());
     }
 
     [Fact]

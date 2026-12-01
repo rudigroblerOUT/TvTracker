@@ -2297,7 +2297,8 @@ is a sensible minimum: there are 21 containers, and the embedding model is about
 - **Behind your own reverse proxy.** If the machine already runs a proxy of yours on ports 80 and 443 (your own
   Caddy, nginx, a load balancer) that holds the certificate, set `PROXY_PORT` in `.env`, say `PROXY_PORT=8088`, and
   run `scripts/deploy.sh` again. The deployment's Caddy then asks for no certificate, listens in plain HTTP on that
-  port of the machine only (`127.0.0.1`), and takes your proxy's word for who the visitor is. Have your proxy send
+  port of the machine only (`127.0.0.1`), and takes your proxy's word for who the visitor is (the last address in
+  `X-Forwarded-For` that isn't a proxy's, so one a visitor writes into the header themselves isn't believed). Have your proxy send
   the site there with the `Host` header kept, which Caddy does by default:
 
   ```

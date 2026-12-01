@@ -54,6 +54,7 @@ public static class Removals
     public const string Watch = "watch";
     public const string ShowRating = "show-rating";
     public const string EpisodeRating = "episode-rating";
+    public const string SharedList = "shared-list";
 
     /// <summary>
     /// Call from OnModelCreating, beside <c>UseIntegrationEventLogs</c>, in a context whose copies use this.

@@ -251,4 +251,41 @@ public class PolarTests
 
         Assert.Equal(new DateTime(2026, 11, 22, 12, 0, 0, DateTimeKind.Utc), Provider().ReadWebhook(body, Signed(body), Now)!.OccurredAtUtc);
     }
+
+    /// <summary>
+    /// Answers every request with one status and body, as Polar would.
+    /// </summary>
+    private sealed class Answers(System.Net.HttpStatusCode status, string body) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
+    }
+
+    private static Task RevokeAsync(System.Net.HttpStatusCode status, string body)
+    {
+        var http = new HttpClient(new Answers(status, body)) { BaseAddress = new Uri("https://api.polar.test/") };
+        var provider = new PolarPaymentProvider(http, Options.Create(new PaymentOptions { Polar = new PolarOptions { AccessToken = "token" } }));
+        return provider.CancelAsync(new Subscription { UserId = "u", Provider = "polar", ProviderSubscriptionId = "sub_1", Plan = "pro", Interval = "month" },
+            now: true, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task Ending_a_subscription_polar_has_already_revoked_counts_as_ended()
+    {
+        await RevokeAsync(System.Net.HttpStatusCode.Forbidden, "{\"error\":\"AlreadyCanceledSubscription\",\"detail\":\"This subscription is already revoked.\"}");
+    }
+
+    [Fact]
+    public async Task A_403_for_another_reason_is_still_a_failure_that_says_so()
+    {
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => RevokeAsync(System.Net.HttpStatusCode.Forbidden, "{\"error\":\"insufficient_scope\"}"));
+        Assert.Equal(System.Net.HttpStatusCode.Forbidden, ex.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_subscription_pending_an_update_fails_without_a_status_so_it_is_tried_again()
+    {
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => RevokeAsync(System.Net.HttpStatusCode.Conflict, "{\"error\":\"SubscriptionLocked\",\"detail\":\"Subscription is pending an update.\"}"));
+        Assert.Null(ex.StatusCode);
+    }
 }
