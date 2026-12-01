@@ -132,9 +132,16 @@ p { text-wrap: pretty; }
 .account-me .avatar { width: 30px; height: 30px; font-size: 0.85rem; }
 .account-name { padding-right: 6px; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A popover is in the top layer, placed against the window: under the header's first row, at its right edge. */
-.account-menu { inset: auto; top: calc(max(10px, env(safe-area-inset-top)) + 42px); right: max(20px, env(safe-area-inset-right)); margin: 0; min-width: 190px; padding: 6px;
+.account-menu { display: none; position: fixed; inset: auto; top: calc(max(10px, env(safe-area-inset-top)) + 42px); right: max(20px, env(safe-area-inset-right)); margin: 0; min-width: 190px; padding: 6px;
     background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-md); }
 .account-menu:popover-open { display: grid; }
+/* No popovers (Safari before 17): the menu stays shut, and a link to Settings stands in for the button. */
+.account-me-plain { display: none; }
+.account-me-plain:hover { text-decoration: none; }
+@supports not selector(:popover-open) {
+    button.account-me { display: none; }
+    .account-me-plain { display: inline-flex; }
+}
 .account-menu-name { padding: 8px 12px; font-weight: 650; border-bottom: 1px solid var(--border); margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
 .account-menu a, .account-menu button { display: block; text-align: left; padding: 10px 12px; border: 0; border-radius: 9px; background: none; font: inherit; color: var(--text); cursor: pointer; }
 .account-menu a:hover, .account-menu button:hover { background: var(--tint); text-decoration: none; }
