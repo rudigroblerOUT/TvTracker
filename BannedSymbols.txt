@@ -1,0 +1,4 @@
+P:System.DateTime.UtcNow;Use an injected TimeProvider for testable time.
+M:System.Net.Http.HttpClient.#ctor;Use IHttpClientFactory or an injected HttpClient.
+M:System.Net.Http.HttpClient.#ctor(System.Net.Http.HttpMessageHandler);Use IHttpClientFactory or an injected HttpClient.
+M:System.Net.Http.HttpClient.#ctor(System.Net.Http.HttpMessageHandler,System.Boolean);Use IHttpClientFactory or an injected HttpClient.
