@@ -905,6 +905,16 @@ GitHub Actions (`.github/workflows/ci.yml`) builds the services, the web app and
 `tests/` on each pull request and on `main`. To make a red run block merging, require the "build-and-test" check in the
 repository's branch protection (Settings, Branches).
 
+Builds run the SDK's latest recommended analyzers and build-time code style checks. CI sets
+`TvTrackerEnforceWarnings=true`, making warnings errors except for the existing analyzer backlog listed in
+`Directory.Build.props` and `tests/Directory.Build.props`. Those diagnostic IDs remain warnings even for new occurrences;
+remove an ID from the list when its backlog is fixed. NuGet vulnerability warnings remain errors.
+
+`BannedSymbols.txt` rejects direct `DateTime.UtcNow` and `HttpClient` construction in production projects.
+Tests and the MAUI and shared UI projects are excluded for now; existing production uses are excepted by file in
+`.editorconfig`, which also permits new banned uses in those files until they are migrated. The shared UI has existing
+uses in Razor-generated code. Remove exceptions as those uses are addressed.
+
 ### Backing up development data
 
 `scripts/backup.sh` saves every Postgres database (`pg_dump`, one file each) and Keycloak's `tvtracker` realm with its
