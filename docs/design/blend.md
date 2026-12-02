@@ -234,6 +234,6 @@ Neither has been run against the production catalog yet.
 | Models and the "similar" cutoff | `src/Services/Catalog/Catalog.Embeddings/EmbeddingModel.cs` |
 | Page | `src/Clients/TvTracker.UI/Pages/BlendPage.razor` |
 | Picker | `src/Clients/TvTracker.UI/Components/ShowPicker.razor` |
-| Client call and models | `CatalogClient.GetBlendAsync` in `Services/ApiClients.cs`; `Blend`, `BlendMatch` in `Models/Models.cs` |
+| Client call and models | `CatalogClient.GetBlendAsync` in `Services/CatalogClient.cs`; `Blend` and `BlendMatch` in their matching `Models` files |
 | Flag | `blend` in `src/TvTracker.AppHost/Flags/flagd.json`; `FeatureFlags.Blend` |
 | The three-to-five-show version | `src/Services/Catalog/Catalog.API/Apis/MixtapeApi.cs` |

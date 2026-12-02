@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
@@ -10,27 +10,6 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 namespace TvTracker.EventBus.RabbitMQ;
-
-public sealed class RabbitMQEventBusOptions
-{
-    /// <summary>
-    /// Name of the connection string Aspire injects (the RabbitMQ resource name).
-    /// </summary>
-    public string ConnectionName { get; set; } = "eventbus";
-
-    /// <summary>
-    /// Queue for this service. Each service has its own queue bound to the events it subscribes to.
-    /// </summary>
-    public string SubscriptionClientName { get; set; } = "";
-
-    public ushort PrefetchCount { get; set; } = 10;
-
-    /// <summary>
-    /// How long a failed message waits before each retry; after the last it goes to the dead-letter queue. Each delay is
-    /// a queue of its own (<c>{queue}.retry.{delay}</c>), so changing one declares a new queue rather than altering one.
-    /// </summary>
-    public TimeSpan[] RetryDelays { get; set; } = [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(60)];
-}
 
 /// <summary>
 /// Publishes events to a direct exchange (routing key = event type name) and consumes this service's queue.
@@ -48,7 +27,7 @@ public sealed class RabbitMQEventBusOptions
 /// copies such as Social's shared lists), since redeliveries were never ordered either.</item>
 /// </list>
 /// </summary>
-public sealed class RabbitMQEventBus(
+public sealed partial class RabbitMQEventBus(
     ILogger<RabbitMQEventBus> logger,
     IServiceProvider serviceProvider,
     IConfiguration configuration,
@@ -112,31 +91,6 @@ public sealed class RabbitMQEventBus(
     /// True once this service's queue is declared, bound and being consumed (or it has no subscriptions).
     /// </summary>
     public bool IsReady => subscriptionInfo.Value.EventTypes.Count == 0 || _consumerChannel is { IsOpen: true };
-
-    public async Task PublishAsync(IntegrationEvent @event, CancellationToken cancellationToken = default)
-    {
-        var routingKey = EventName.For(@event.GetType());
-        using var activity = ActivitySource.StartActivity($"publish {routingKey}", ActivityKind.Producer);
-
-        // Opening a channel per publish and declaring the exchange each time cost three round trips per event inside
-        // every write request, so channels come from a small pool (one publish at a time each) and the exchange is
-        // declared once per connection.
-        await EnsureExchangeAsync(await GetConnectionAsync(cancellationToken), cancellationToken);
-
-        var body = JsonSerializer.SerializeToUtf8Bytes(@event, @event.GetType(), JsonOptions);
-        var properties = new BasicProperties
-        {
-            DeliveryMode = DeliveryModes.Persistent,
-            MessageId = @event.Id.ToString(),
-            Type = routingKey,
-            ContentType = "application/json"
-        };
-
-        await PublishPooledAsync(_publishChannels, channelOptions: null, ExchangeName, routingKey, mandatory: false, properties, body,
-            cancellationToken);
-
-        logger.LogDebug("Published {EventName} {EventId}", routingKey, @event.Id);
-    }
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -362,172 +316,8 @@ public sealed class RabbitMQEventBus(
             headers[ErrorHeader] = error.Length > MaxErrorLength ? error[..MaxErrorLength] : error;
         }), args.Body);
 
-    /// <summary>
-    /// A confirmed publish for the consumer, given <see cref="ForwardTimeout"/>; a timeout throws, and the caller nacks.
-    /// </summary>
-    private async Task ForwardAsync(string queue, BasicProperties properties, ReadOnlyMemory<byte> body)
-    {
-        using var timeout = new CancellationTokenSource(ForwardTimeout);
-        await PublishConfirmedAsync(queue, properties, body, timeout.Token);
-    }
-
-    /// <summary>
-    /// A persistent copy of a message's properties (id, type, content type, correlation, timestamp and headers), with its
-    /// headers changed by <paramref name="editHeaders"/>. Forwarding and replaying share it, so neither drops a property
-    /// the other keeps.
-    /// </summary>
-    private static BasicProperties CopyProperties(IReadOnlyBasicProperties source, string? type, Action<Dictionary<string, object?>> editHeaders)
-    {
-        var headers = source.Headers is { } existing ? new Dictionary<string, object?>(existing) : [];
-        editHeaders(headers);
-        return new BasicProperties
-        {
-            DeliveryMode = DeliveryModes.Persistent,
-            MessageId = source.MessageId,
-            Type = type ?? source.Type,
-            ContentType = source.ContentType ?? "application/json",
-            CorrelationId = source.CorrelationId,
-            Timestamp = source.Timestamp,
-            Headers = headers
-        };
-    }
-
-    /// <summary>
-    /// Publishes to a queue by name and waits for the broker to confirm it stored the message. Mandatory, so a queue that
-    /// doesn't exist (a renamed service) is an error rather than a silent drop. The original is acked only after this, so
-    /// a failure at the broker (a memory or disk alarm, a closed connection) can't lose the event between the two.
-    /// </summary>
-    private Task PublishConfirmedAsync(string queue, BasicProperties properties, ReadOnlyMemory<byte> body, CancellationToken cancellationToken) =>
-        PublishPooledAsync(_confirmChannels, ConfirmedChannel, exchange: "", queue, mandatory: true, properties, body, cancellationToken);
-
     private static readonly CreateChannelOptions ConfirmedChannel =
         new(publisherConfirmationsEnabled: true, publisherConfirmationTrackingEnabled: true);
-
-    /// <summary>
-    /// Publishes on a channel rented from <paramref name="pool"/> (made with <paramref name="channelOptions"/> when the pool
-    /// has no open one), returned afterwards, or disposed if the publish threw.
-    /// </summary>
-    private async Task PublishPooledAsync(ConcurrentBag<IChannel> pool, CreateChannelOptions? channelOptions, string exchange,
-        string routingKey, bool mandatory, BasicProperties properties, ReadOnlyMemory<byte> body, CancellationToken cancellationToken)
-    {
-        var connection = await GetConnectionAsync(cancellationToken);
-        IChannel? channel = null;
-        while (channel is null && pool.TryTake(out var pooled))
-        {
-            if (pooled.IsOpen)
-            {
-                channel = pooled;
-            }
-            else
-            {
-                await pooled.DisposeAsync();
-            }
-        }
-        channel ??= await connection.CreateChannelAsync(channelOptions, cancellationToken);
-
-        try
-        {
-            await channel.BasicPublishAsync(exchange, routingKey, mandatory, properties, body, cancellationToken);
-        }
-        catch
-        {
-            await channel.DisposeAsync();
-            throw;
-        }
-        if (channel.IsOpen && pool.Count < MaxIdlePublishChannels)
-        {
-            pool.Add(channel);
-        }
-        else
-        {
-            await channel.DisposeAsync();
-        }
-    }
-
-    /// <summary>
-    /// The dead-letter queue's depth, or null before any service has declared it (the broker closes the channel then).
-    /// </summary>
-    private static async Task<uint?> DeadLettersDeclaredAsync(IChannel channel, CancellationToken cancellationToken)
-    {
-        try
-        {
-            return (await channel.QueueDeclarePassiveAsync(DeadLetterQueue, cancellationToken)).MessageCount;
-        }
-        catch (global::RabbitMQ.Client.Exceptions.OperationInterruptedException)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// Messages waiting in the shared dead-letter queue (0 before any service has declared it: nothing has failed).
-    /// </summary>
-    public async Task<uint> DeadLetterCountAsync(CancellationToken cancellationToken = default)
-    {
-        await using var channel = await (await GetConnectionAsync(cancellationToken)).CreateChannelAsync(cancellationToken: cancellationToken);
-        return await DeadLettersDeclaredAsync(channel, cancellationToken) ?? 0;
-    }
-
-    /// <summary>
-    /// Sends up to <paramref name="max"/> dead letters back to the queue each came from, with a fresh attempt count, and
-    /// says how many went to each. A letter without its queue, or whose queue is gone (the broker returns it), stays in the
-    /// dead letters and is counted under <see cref="KeptKey"/>.
-    /// </summary>
-    public async Task<IReadOnlyDictionary<string, int>> ReplayDeadLettersAsync(int max, CancellationToken cancellationToken = default)
-    {
-        var replayed = new Dictionary<string, int>();
-        var kept = new List<ulong>();
-        await using var channel = await (await GetConnectionAsync(cancellationToken)).CreateChannelAsync(cancellationToken: cancellationToken);
-        if (await DeadLettersDeclaredAsync(channel, cancellationToken) is null)
-        {
-            return replayed;
-        }
-
-        for (var i = 0; i < max; i++)
-        {
-            var letter = await channel.BasicGetAsync(DeadLetterQueue, autoAck: false, cancellationToken);
-            if (letter is null)
-            {
-                break;
-            }
-            if (ReadString(letter.BasicProperties.Headers, QueueHeader) is not { Length: > 0 } queue)
-            {
-                kept.Add(letter.DeliveryTag);
-                continue;
-            }
-
-            var properties = CopyProperties(letter.BasicProperties, type: null, headers =>
-            {
-                headers.Remove(AttemptHeader);
-                headers.Remove(QueueHeader);
-                headers.Remove(ErrorHeader);
-            });
-            try
-            {
-                await PublishConfirmedAsync(queue, properties, letter.Body, cancellationToken);
-            }
-            catch (global::RabbitMQ.Client.Exceptions.PublishException ex)
-            {
-                logger.LogWarning(ex, "Dead letter for {Queue} wasn't accepted (is the queue gone?); kept", queue);
-                kept.Add(letter.DeliveryTag);
-                continue;
-            }
-            await channel.BasicAckAsync(letter.DeliveryTag, multiple: false, cancellationToken);
-            replayed[queue] = replayed.GetValueOrDefault(queue) + 1;
-        }
-
-        // Released only now, so the loop doesn't take the same letter again.
-        foreach (var tag in kept)
-        {
-            await channel.BasicNackAsync(tag, multiple: false, requeue: true, cancellationToken);
-        }
-        if (kept.Count > 0)
-        {
-            replayed[KeptKey] = kept.Count;
-        }
-        logger.LogInformation("Replayed dead letters: {Replayed}", replayed);
-        return replayed;
-    }
 
     /// <summary>
     /// In a replay's result: letters left in the dead letters, with no queue to go back to.
