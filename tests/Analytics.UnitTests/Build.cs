@@ -44,23 +44,23 @@ internal static class Build
     /// </summary>
     public static InsightSources Sources(DateTimeOffset now, ShowCopy show, IEnumerable<AnnouncedSeason> announced,
         IEnumerable<SeasonRecord>? history = null, IEnumerable<string>? followers = null) => new()
-    {
-        Now = now,
-        Shows = new() { [show.ShowId] = show },
-        Cast = [],
-        CastByShow = Empty<Guid, CastCopy>(),
-        CastByPerson = Empty<string, CastCopy>(),
-        CastByCharacter = Empty<string, CastCopy>(),
-        ProlificMakerByShow = [],
-        Creatives = [],
-        EpisodeRatings = [],
-        ShowRatings = [],
-        ShowStarCounts = Empty<Guid, (int Stars, int Count)>(),
-        AnnouncedSeasons = announced.ToLookup(a => a.ShowId),
-        SeasonHistory = (history ?? []).ToLookup(s => s.ShowId),
-        FollowDates = Empty<Guid, DateTime>(),
-        FollowersByShow = (followers ?? []).ToLookup(_ => show.ShowId)
-    };
+        {
+            Now = now,
+            Shows = new() { [show.ShowId] = show },
+            Cast = [],
+            CastByShow = Empty<Guid, CastCopy>(),
+            CastByPerson = Empty<string, CastCopy>(),
+            CastByCharacter = Empty<string, CastCopy>(),
+            ProlificMakerByShow = [],
+            Creatives = [],
+            EpisodeRatings = [],
+            ShowRatings = [],
+            ShowStarCounts = Empty<Guid, (int Stars, int Count)>(),
+            AnnouncedSeasons = announced.ToLookup(a => a.ShowId),
+            SeasonHistory = (history ?? []).ToLookup(s => s.ShowId),
+            FollowDates = Empty<Guid, DateTime>(),
+            FollowersByShow = (followers ?? []).ToLookup(_ => show.ShowId)
+        };
 
     /// <summary>
     /// A show document before any stage has run, as the pipeline starts one.

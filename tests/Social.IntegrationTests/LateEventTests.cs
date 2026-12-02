@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Time.Testing;
 using Social.API.IntegrationEvents;
 using Social.Data;

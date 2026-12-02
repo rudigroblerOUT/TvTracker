@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using Financials.API.Payments;
 using Financials.Data;
 using Microsoft.EntityFrameworkCore;
@@ -150,7 +150,11 @@ public sealed class ProviderStopper(IServiceScopeFactory scopes, TimeProvider ti
             // The provider's call takes a subscription and reads only its id at the provider.
             await provider.CancelAsync(new Subscription
             {
-                UserId = "", Provider = stop.Provider, ProviderSubscriptionId = stop.ProviderSubscriptionId, Plan = "", Interval = ""
+                UserId = "",
+                Provider = stop.Provider,
+                ProviderSubscriptionId = stop.ProviderSubscriptionId,
+                Plan = "",
+                Interval = ""
             }, now: true, ct);
             return (Outcome.Stopped, null);
         }

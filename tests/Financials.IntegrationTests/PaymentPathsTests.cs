@@ -284,7 +284,11 @@ public sealed class PaymentPathsTests(FinancialsDatabase database) : IClassFixtu
 
     private static Subscription Stopped(string providerSubscriptionId) => new()
     {
-        UserId = "", Provider = RecordingProvider.ProviderName, ProviderSubscriptionId = providerSubscriptionId, Plan = "", Interval = ""
+        UserId = "",
+        Provider = RecordingProvider.ProviderName,
+        ProviderSubscriptionId = providerSubscriptionId,
+        Plan = "",
+        Interval = ""
     };
 
     private async Task DeletedAsync(UserDeletedIntegrationEvent e)

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Ratings.API.IntegrationEvents;
 using TvTracker.EventBus;
 using TvTracker.IntegrationEvents;
