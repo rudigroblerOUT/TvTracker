@@ -16,7 +16,8 @@ Keeping a copy right when messages arrive late or out of order takes a protocol:
 was sent, leave out anything older than what is already there, remember what was taken back so an older message
 can't put it back, and make a "did" and an "undid" that arrive together wait for each other. That protocol is
 written out by hand for every copy: six copies across Analytics, Social, Recommendations, Notifications and Ratings,
-about 22 near-identical blocks.
+about 22 near-identical blocks. (Social's shared lists, since #349, use the removal records too; see "What stays
+outside".)
 
 The cost has shown up in every recent change. Each rule landed one service at a time (#331, #336, #338, #341, #342),
 each needed its own tests in each service, and reviews kept finding the service that had been missed (Ratings'
@@ -63,12 +64,12 @@ A new copy is then a declaration plus three one-line handlers, and a new rule is
   - "Undid" records the removal first, then deletes the row unless the row is newer than the event.
   - "Did" for an item with no row is left out when the item was removed after the event was sent.
   - Repair adds what is missing unless it was removed after the snapshot was taken, removes what is gone unless it was recorded after the snapshot was taken, and stamps new rows with the snapshot's time.
-  - "Did" and "undid" for one member and kind wait for each other.
+  - "Did" and "undid" for one member and kind wait for each other. (Since #349 the inbox takes the member's lock alone, so events about one member already wait; the lock on member and kind still matters for a caller outside the inbox.)
   - Times come from the event or the snapshot, never the copying service's clock.
 - **Still inside `HandleOnceAsync`.** The module does database work only and is called from a handler's `apply`. It does not replace the inbox.
 - **Ratings in Analytics.** Show and episode ratings there are a copy with a value (the stars). The module covers them: "did" updates the value when the event is newer, and repair may refresh the value of a confirmed row when the row is not newer than the snapshot. Analytics' hand-written ratings repair goes.
-- **What stays outside.** Social's follows and ratings are a flag and a value on one shared row per member and show, stamped separately, with no removal records. Recommendations' follow and rating signals are the same shape. Both keep their own code; the spec does not force them into the module. Recommendations' legacy count fallback for members counted before rows existed also stays where it is.
-- **Removal records and locks** are no longer called by handlers. They stay public only if something outside the module still needs them; otherwise they become internal.
+- **What stays outside.** Social's follows and ratings are a flag and a value on one shared row per member and show, stamped separately, with no removal records. Recommendations' follow and rating signals are the same shape. Both keep their own code; the spec does not force them into the module. Recommendations' legacy count fallback for members counted before rows existed also stays where it is. Social's shared lists are a copy with content (name, description, shows) ordered by the list's own `UpdatedAtUtc`, not the event's time; they call the removal records themselves (kind `shared-list`) and stay outside unless the module grows to take them.
+- **Removal records and locks** are no longer called by the handlers of the copies the module covers. They stay public: Social's shared lists call them.
 - **No schema change.** No migration is expected. The stored removal kinds and handler names do not change.
 - **CLAUDE.md** is updated: the paragraph on copies points at the module, and says a handler keeping such a copy does not call the removal records or the snapshot diff itself.
 - **Glossary.** Create `GLOSSARY.md` with the terms this names: copy, owner, did, undid, snapshot repair, removal record.
@@ -76,7 +77,6 @@ A new copy is then a declaration plus three one-line handlers, and a new rule is
 ### Behaviour that changes
 
 - A row whose event time equals the snapshot's time exactly: today Analytics' ratings (and Social's follow flag, which is out of scope) treat it as gone; the shared repair keeps it. The module keeps it everywhere it covers.
-- Notifications' unfollow runs inside the inbox like the others. It was safe outside it; this is for consistency.
 - Analytics' "undid" deletes with one statement instead of load-then-remove. Same result.
 
 ## Testing Decisions

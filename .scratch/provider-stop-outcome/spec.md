@@ -14,7 +14,9 @@ Three parts of the payments code ask a provider to do something and each decides
 
 - The background stopper reads the HTTP status of the failure: 404 or 410 means "already stopped", 400, 409 or 422
   means "refused, don't ask again", anything else means "try later". Those codes are facts about Stripe's and Polar's
-  wire formats, guessed, and written in a class that is supposed to know nothing about either.
+  wire formats, written in a class that is supposed to know nothing about either. Since #349 Polar's adapter settles
+  two of its own answers before the stopper sees them, by swallowing or rethrowing the error, which is the same
+  coupling from the other side.
 - The account-deletion handler treats every failure the same, so a subscription the provider has already ended
   (a 404) is queued to be stopped again.
 - The member-facing cancel and resume endpoints treat every failure as "the provider didn't answer".
@@ -22,9 +24,10 @@ Three parts of the payments code ask a provider to do something and each decides
 The stopper also has to build a made-up subscription record with empty fields, because the provider's cancel call
 takes a whole subscription when it only reads the provider's id for it.
 
-Nobody has yet confirmed what Stripe and Polar actually answer for an already-cancelled subscription. When someone
-does, the fix today is in the stopper, not in the provider it concerns, and the deletion handler would still
-disagree.
+Polar's published API says what it answers to revoking a subscription: 403 `AlreadyCanceledSubscription` for one
+already revoked, 409 for one pending an update (#349 acts on both). Nobody has yet confirmed Stripe's answer, or
+either provider's in its sandbox. A finding about Stripe would today be fixed in the stopper, not in the provider it
+concerns.
 
 ## Solution
 
@@ -51,7 +54,7 @@ HTTP statuses or exceptions. The call takes the provider's subscription id, so n
 ## Implementation Decisions
 
 - **The provider interface gains a stop operation** that takes the provider's subscription id and returns stopped, refused or failed, with the provider's message for the last two. It does not throw for an answer from the provider; cancellation of the request still propagates.
-- **Each provider adapter maps its own answers.** Starting point, the same for Stripe and Polar until checked: 404 and 410 are stopped; 400, 409 and 422 are refused; everything else, including 401, 403, 429, 5xx, timeouts and a missing key, is failed. The mapping lives in the adapter, with a comment that it is unverified, and may differ between the two once it is checked.
+- **Each provider adapter maps its own answers.** Starting point for Stripe, until checked: 404 and 410 are stopped; 400, 409 and 422 are refused; everything else, including 401, 403, 429, 5xx, timeouts and a missing key, is failed. Polar's is the same except for what its published API says and #349 already handles: 403 with the error `AlreadyCanceledSubscription` is stopped, and 409 (pending an update) is failed. The mapping lives in the adapter, with a comment on what is unverified. Polar's present way of saying so (an error swallowed, an error rethrown without its status) goes with this change, and its tests assert the outcome, not the exception.
 - **The test provider** (used when nothing real is configured) returns stopped.
 - **"Cancel at period end" and "resume" keep their present shape.** They are member-initiated, synchronous and reported as a 502 on any failure; they do not need three outcomes. The existing cancel call loses its "now" flag, since ending now is the new operation.
 - **The stopper** calls the stop operation and keeps what it owns: which stops are due, retry timing, the alarm threshold, giving up after thirty days, the "renewed meanwhile" error, and carrying on when another copy of the service removed the row first. Its outcome type and status handling go.

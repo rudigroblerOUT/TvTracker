@@ -20,7 +20,7 @@ namespace Financials.API.Services;
 /// <item><b>After a failure</b> it is tried again later, a little longer each time (<see cref="RetryIn"/>); from the
 /// fifth failure it is logged as an error, for someone to stop by hand.</item>
 /// <item><b>Given up</b>, with an error in the log, when the provider refuses the request outright (an answer that
-/// asking again won't change, such as "already cancelled"), or after <see cref="GiveUpAfter"/> of failures.</item>
+/// asking again won't change), or after <see cref="GiveUpAfter"/> of failures.</item>
 /// <item><b>More than one copy of the service:</b> rows aren't claimed, so two may ask the provider about the same
 /// stop; the one that finds the row already gone carries on with the next.</item>
 /// </list>
@@ -136,7 +136,8 @@ public sealed class ProviderStopper(IServiceScopeFactory scopes, TimeProvider ti
     /// <summary>
     /// Stopped when the provider says so or has no subscription by that id any more; refused when its answer is one
     /// that asking again won't change (the request itself is turned down: 400, 409, 422); failed otherwise (down,
-    /// timing out, a key that is wrong for now), with what went wrong.
+    /// timing out, a key that is wrong for now), with what went wrong. A provider whose own answers mean something
+    /// else settles them before they get here (Polar's 403 for one already revoked, its 409 for one being updated).
     /// </summary>
     private static async Task<(Outcome, string? Error)> TryStopAsync(PaymentProviders providers, ProviderStop stop, CancellationToken ct)
     {
