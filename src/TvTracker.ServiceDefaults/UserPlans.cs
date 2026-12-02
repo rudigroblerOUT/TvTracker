@@ -144,6 +144,6 @@ public sealed partial class IdentityUserPlans(IHttpClientFactory http, CachedFla
         }
     }
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Debug, Message = "Couldn't look up a plan; plan rules let the caller in for now")]
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Couldn't look up a plan; plan rules let the caller in for now")]
     private static partial void LookupFailed(ILogger logger, Exception exception);
 }

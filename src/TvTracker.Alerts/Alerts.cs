@@ -112,13 +112,13 @@ public sealed partial class AlertMonitor : BackgroundService
         }
     }
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "Alert {Alert} couldn't be checked; it stays as it was")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Alert {Alert} couldn't be checked; it stays as it was")]
     private static partial void CheckFailed(ILogger logger, Exception exception, string alert);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Error, Message = "Alert {Alert} firing: {Detail}")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "Alert {Alert} firing: {Detail}")]
     private static partial void AlertFiring(ILogger logger, string alert, string detail);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Alert {Alert} resolved: {Detail}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Alert {Alert} resolved: {Detail}")]
     private static partial void AlertResolved(ILogger logger, string alert, string detail);
 }
 

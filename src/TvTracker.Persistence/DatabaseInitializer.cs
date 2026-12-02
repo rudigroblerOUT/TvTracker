@@ -147,19 +147,19 @@ public sealed partial class DatabaseInitializer<TContext>(
         return (state.Tables, state.HasHistory);
     }
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Created the database for {Context}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Created the database for {Context}")]
     private static partial void DatabaseCreated(ILogger logger, string context);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "Database initialisation failed (attempt {Attempt}); retrying")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Database initialisation failed (attempt {Attempt}); retrying")]
     private static partial void InitialisationFailed(ILogger logger, Exception exception, int attempt);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Database for {Context} ready (schema created: {Created})")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Database for {Context} ready (schema created: {Created})")]
     private static partial void SchemaReady(ILogger logger, string context, bool created);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Database for {Context} was made by EnsureCreated; marked as at migration {Baseline}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Database for {Context} was made by EnsureCreated; marked as at migration {Baseline}")]
     private static partial void BaselineMarked(ILogger logger, string context, string baseline);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Database for {Context} ready (applied migrations: {Pending})")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Database for {Context} ready (applied migrations: {Pending})")]
     private static partial void MigrationsApplied(ILogger logger, string context, string pending);
 
     private sealed record SchemaState(int Tables, bool HasHistory);

@@ -56,7 +56,7 @@ public sealed partial class SemanticSearch(
             .ToListAsync(ct);
     }
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Debug, Message = "Embedding model not loaded; searching titles only")]
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Embedding model not loaded; searching titles only")]
     private static partial void ModelUnavailable(ILogger logger);
 
     /// <summary>

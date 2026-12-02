@@ -32,6 +32,6 @@ public sealed partial class OutboxPublisher(IServiceScopeFactory scopeFactory, I
         }
     }
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "Outbox publishing failed")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Outbox publishing failed")]
     private static partial void PublishingFailed(ILogger logger, Exception exception);
 }

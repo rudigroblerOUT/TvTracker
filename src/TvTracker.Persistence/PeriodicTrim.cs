@@ -64,9 +64,9 @@ public abstract partial class PeriodicTrim(IServiceScopeFactory scopes, TimeProv
         }
     }
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "{Job} failed; trying again in {Interval}")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{Job} failed; trying again in {Interval}")]
     private static partial void TrimFailed(ILogger logger, Exception exception, string job, TimeSpan interval);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Trimmed {Counts}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Trimmed {Counts}")]
     private static partial void Trimmed(ILogger logger, string counts);
 }

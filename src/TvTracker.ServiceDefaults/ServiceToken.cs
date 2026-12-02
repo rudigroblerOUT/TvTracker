@@ -127,7 +127,7 @@ public sealed partial class ServiceToken(HttpClient http, IConfiguration config,
         return true;
     }
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Created the Keycloak client {ClientId}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Created the Keycloak client {ClientId}")]
     private static partial void ClientCreated(ILogger logger, string clientId);
 
     private sealed record TokenResponse(

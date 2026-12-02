@@ -73,10 +73,10 @@ public sealed partial class BrandingRefresher(IHttpClientFactory clients, Brandi
         while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "The app's name is now {AppName}, from Settings")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "The app's name is now {AppName}, from Settings")]
     private static partial void NameChanged(ILogger logger, string appName);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Debug, Message = "Couldn't read the app's name from Identity.API; keeping {AppName}")]
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Couldn't read the app's name from Identity.API; keeping {AppName}")]
     private static partial void ReadFailed(ILogger logger, Exception exception, string appName);
 
     private sealed record SiteBranding(string? AppName);

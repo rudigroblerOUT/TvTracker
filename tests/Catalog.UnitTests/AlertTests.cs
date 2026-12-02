@@ -79,7 +79,7 @@ public class AlertTests
         await monitor.CheckAllAsync(CancellationToken.None);
 
         Assert.Equal(3, logger.Entries.Count);
-        Assert.All(logger.Entries, entry => Assert.Equal(0, entry.EventId.Id));
+        Assert.Equal(3, logger.Entries.Select(entry => entry.EventId.Id).Distinct().Count());
         Assert.Equal(LogLevel.Error, logger.Entries[0].Level);
         Assert.Equal("Alert scripted firing: stuck", logger.Entries[0].Message);
         Assert.Equal("scripted", logger.Entries[0].Values["Alert"]);

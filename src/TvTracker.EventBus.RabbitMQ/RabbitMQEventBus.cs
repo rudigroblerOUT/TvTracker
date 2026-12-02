@@ -316,43 +316,43 @@ public sealed partial class RabbitMQEventBus(
             headers[ErrorHeader] = error.Length > MaxErrorLength ? error[..MaxErrorLength] : error;
         }), args.Body);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "No event subscriptions registered; not consuming")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "No event subscriptions registered; not consuming")]
     private static partial void NoSubscriptions(ILogger logger);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Debug, Message = "Couldn't cancel the consumer")]
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Couldn't cancel the consumer")]
     private static partial void CancelFailed(ILogger logger, Exception exception);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "Could not start consuming from RabbitMQ; retrying in {Delay}")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not start consuming from RabbitMQ; retrying in {Delay}")]
     private static partial void ConsumeStartFailed(ILogger logger, Exception exception, TimeSpan delay);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Consuming queue {Queue} for {Count} event types")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Consuming queue {Queue} for {Count} event types")]
     private static partial void Consuming(ILogger logger, string queue, int count);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "No subscription for {EventName}")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "No subscription for {EventName}")]
     private static partial void NoSubscription(ILogger logger, string eventName);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Error, Message = "Could not deserialize {EventName} {MessageId} ({Reason}); sent to {DeadLetters}")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "Could not deserialize {EventName} {MessageId} ({Reason}); sent to {DeadLetters}")]
     private static partial void DeserializationFailed(ILogger logger, string eventName, string? messageId, string reason, string deadLetters);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "Error handling {EventName} {EventId} (attempt {Attempt}); retrying in {Delay}")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Error handling {EventName} {EventId} (attempt {Attempt}); retrying in {Delay}")]
     private static partial void HandlingRetry(ILogger logger, Exception? exception, string eventName, Guid? eventId, int attempt, TimeSpan delay);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Error, Message = "Error handling {EventName} {EventId} after {Attempts} attempts; sent to {DeadLetters}")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "Error handling {EventName} {EventId} after {Attempts} attempts; sent to {DeadLetters}")]
     private static partial void HandlingFailed(ILogger logger, Exception? exception, string eventName, Guid? eventId, int attempts, string deadLetters);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Error, Message = "Couldn't forward failed {EventName}; requeue: {Requeue}")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "Couldn't forward failed {EventName}; requeue: {Requeue}")]
     private static partial void ForwardFailed(ILogger logger, Exception exception, string eventName, bool requeue);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "Couldn't {Settle} {EventName}; RabbitMQ will redeliver it")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Couldn't {Settle} {EventName}; RabbitMQ will redeliver it")]
     private static partial void SettleFailed(ILogger logger, Exception exception, string settle, string eventName);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Debug, Message = "Published {EventName} {EventId}")]
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Published {EventName} {EventId}")]
     private static partial void Published(ILogger logger, string eventName, Guid eventId);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "Dead letter for {Queue} wasn't accepted (is the queue gone?); kept")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Dead letter for {Queue} wasn't accepted (is the queue gone?); kept")]
     private static partial void DeadLetterRejected(ILogger logger, Exception exception, string queue);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Replayed dead letters: {Replayed}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Replayed dead letters: {Replayed}")]
     private static partial void DeadLettersReplayed(ILogger logger, Dictionary<string, int> replayed);
 
     private static readonly CreateChannelOptions ConfirmedChannel =

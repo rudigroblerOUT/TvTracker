@@ -206,13 +206,13 @@ public sealed partial class LocalEmbeddingGenerator(
         return directory;
     }
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Embedding model {Model} loaded from {Directory}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Embedding model {Model} loaded from {Directory}")]
     private static partial void ModelLoaded(ILogger logger, string model, string directory);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "Couldn't load embedding model {Model}; search works without vectors until it loads")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Couldn't load embedding model {Model}; search works without vectors until it loads")]
     private static partial void ModelLoadFailed(ILogger logger, Exception exception, string model);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Downloading {File} for embedding model {Model}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Downloading {File} for embedding model {Model}")]
     private static partial void Downloading(ILogger logger, string file, string model);
 
     private sealed class Model : IDisposable

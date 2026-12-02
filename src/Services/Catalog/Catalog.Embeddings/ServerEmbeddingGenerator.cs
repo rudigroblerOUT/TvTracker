@@ -182,19 +182,19 @@ public sealed partial class ServerEmbeddingGenerator(EmbeddingModel spec, TimePr
 
     public void Dispose() => _http.Dispose();
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Embedding model {Model} is served by {Endpoint}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Embedding model {Model} is served by {Endpoint}")]
     private static partial void ModelServed(ILogger logger, string model, string endpoint);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Pulling embedding model {Model} into Docker Model Runner; search matches titles only until it's ready")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Pulling embedding model {Model} into Docker Model Runner; search matches titles only until it's ready")]
     private static partial void PullingModel(ILogger logger, string model);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Pulled embedding model {Model}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Pulled embedding model {Model}")]
     private static partial void ModelPulled(ILogger logger, string model);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "Couldn't pull embedding model {Model} from Docker Model Runner at {Endpoint}; retrying every {Retry}")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Couldn't pull embedding model {Model} from Docker Model Runner at {Endpoint}; retrying every {Retry}")]
     private static partial void PullFailed(ILogger logger, Exception exception, string model, Uri? endpoint, TimeSpan retry);
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "Embedding server {Endpoint} couldn't embed with {Model} (is it running, with the model pulled?); search works without vectors until it can")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Embedding server {Endpoint} couldn't embed with {Model} (is it running, with the model pulled?); search works without vectors until it can")]
     private static partial void EmbeddingFailed(ILogger logger, Exception exception, string endpoint, string model);
 
     private sealed record PullRequest([property: JsonPropertyName("from")] string From);

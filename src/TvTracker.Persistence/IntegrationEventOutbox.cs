@@ -133,6 +133,6 @@ public sealed partial class IntegrationEventOutbox<TContext>(
         }
     }
 
-    [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "Publishing event {EventId} failed; it will be retried")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Publishing event {EventId} failed; it will be retried")]
     private static partial void PublishingFailed(ILogger logger, Exception exception, Guid eventId);
 }
