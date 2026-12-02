@@ -53,7 +53,7 @@ A test can then send through one side and read through the other, and fail when 
 - **The trust setup stays in the web app**, where the forwarded-headers middleware is configured, but the facts it encodes (one hop, private networks) move beside the reading rule or are referenced from it, so the comment that explains the convention is in one place.
 - **Senders become callers:** the two hand-set headers in the web app, the UI's client base, and the mobile gateway's transform (which keeps its "don't add one when the front door already did" rule, expressed through the module).
 - **Readers become callers:** the rate limiter's partition key. Catalog's search limiter keeps using the partition key.
-- **The front door's configuration is not code** and stays as it is; the module's documentation names the two lines it depends on, and the deploy checklist keeps its one manual check.
+- **The front door's configuration is not code** and stays as it is; the module's documentation names the lines it depends on (the `header_up` lines in the Caddyfile, and the `trusted_proxies` pair `scripts/deploy.sh` writes behind a proxy of the operator's), and the deploy checklist keeps its one manual check.
 - **No behaviour change** is intended. Partition keys keep their present format, since they key in-memory limiter state only.
 
 ## Testing Decisions
